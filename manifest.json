@@ -1,0 +1,15 @@
+{
+  "name": "CyberTown Tech — Premium Digital Products & Warranty",
+  "short_name": "CyberTown",
+  "description": "Beli produk digital premium dan daftar warranty anda di CyberTown Tech Malaysia.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F9FAFB",
+  "theme_color": "#6B0EFF",
+  "lang": "ms-MY",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
