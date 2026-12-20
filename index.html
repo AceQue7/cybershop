@@ -815,6 +815,14 @@
   }
   .add-cart-btn:hover{background:var(--gradient);transform:translateY(-1px);box-shadow:0 8px 20px rgba(107,14,255,0.3)}
   .add-cart-btn.added{background:#10b981}
+  .wa-order-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:12px;margin-top:10px;background:#fff;color:#128C4A;
+    border:1.5px solid #25D366;border-radius:100px;font-weight:600;font-size:0.85rem;
+    text-decoration:none;cursor:pointer;transition:all 0.3s;font-family:var(--font-body);
+  }
+  .wa-order-btn:hover{background:#25D366;color:#fff;transform:translateY(-1px);box-shadow:0 8px 20px rgba(37,211,102,0.25)}
+  .wa-order-btn svg{width:18px;height:18px;flex-shrink:0}
 
   /* ── CART PAGE ── */
   .cart-item{display:flex;gap:1rem;align-items:center;padding:1.2rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
@@ -3255,6 +3263,7 @@ const I18N = {
     storeSub: 'Select a product, choose your variant, and add it to your cart.',
     noStoreProducts: 'No products available right now. Please check back later.',
     addToCartBtn: 'Add to Cart',
+    waOrderBtn: 'Order via WhatsApp',
     viewProductBtn: 'View',
     backToProducts: 'Back to Products',
     fromPricePrefix: 'From',
@@ -3850,6 +3859,7 @@ const I18N = {
     storeSub: 'Pilih produk, pilih variasi anda, dan tambah ke troli.',
     noStoreProducts: 'Tiada produk tersedia sekarang. Sila semak semula kemudian.',
     addToCartBtn: 'Tambah ke Troli',
+    waOrderBtn: 'Tempah via WhatsApp',
     viewProductBtn: 'Lihat',
     backToProducts: 'Kembali ke Produk',
     fromPricePrefix: 'Dari',
@@ -4445,6 +4455,7 @@ const I18N = {
     storeSub: '选择产品，选择您的规格，然后添加到购物车。',
     noStoreProducts: '目前没有可用的产品，请稍后再查看。',
     addToCartBtn: '加入购物车',
+    waOrderBtn: '通过 WhatsApp 下单',
     viewProductBtn: '查看',
     backToProducts: '返回产品页',
     fromPricePrefix: '起价',
@@ -4998,6 +5009,25 @@ function consumeOverlayState(overlayId) {
     history.replaceState({ page: currentPage || 'home' }, '', window.location.href);
   }
 }
+
+window.addEventListener('hashchange', () => {
+  if (overlayHistoryStack.length > 0) return;
+  const h = window.location.hash.replace('#', '').toLowerCase();
+  if (!h) return;
+  const pages = ['home', 'products', 'cart', 'warranty', 'status', 'thankyou'];
+  if (pages.includes(h)) {
+    if (currentPage !== h) goToPage(h, false);
+    return;
+  }
+  const detailPage = document.getElementById('page-product-detail');
+  const p = findProductBySlug(h);
+  if (p && detailPage && !detailPage.classList.contains('active')) {
+    activeDetailProductId = p.id;
+    if (!storeSelections[p.id]) storeSelections[p.id] = { variantIndex: null, qty: 1 };
+    goToPage('product-detail', false);
+    renderProductDetail();
+  }
+});
 
 window.addEventListener('popstate', (e) => {
   if (overlayHistoryStack.length > 0) {
@@ -5659,6 +5689,9 @@ async function loadOrders() {
 }
 
 async function insertOrder(order) {
+  const _customerInfo = Object.assign({}, order.customerInfo || {});
+  const _utm = getStoredUtm();
+  if (_utm && !_customerInfo.utm) _customerInfo.utm = _utm;
   await sbFetch('store_orders', {
     method: 'POST',
     headers: { 'Prefer': 'return=minimal' },
@@ -5666,7 +5699,7 @@ async function insertOrder(order) {
       id: order.id,
       items: order.items,
       total: order.total,
-      customer_info: order.customerInfo,
+      customer_info: _customerInfo,
       payment_status: order.paymentStatus || 'pending',
       payment_method: order.paymentMethod || 'online',
       receipt_image: order.receiptImage || null
@@ -6250,11 +6283,57 @@ function addBundleToCart(bundleId) {
   showToast(t('comboAddedToCart'));
 }
 
+// ── PRODUCT DEEP LINK SLUGS (#netflix, #neovpn, #amazon, #capcut, #canva) ──
+const PRODUCT_SLUG_ALIASES = { prime: 'amazon', amazonprime: 'amazon', capcutpremium: 'capcut', netflix4kuhd: 'netflix' };
+function productSlug(p) {
+  if (!p) return '';
+  const first = String(p.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ')[0] || '';
+  const slug = PRODUCT_SLUG_ALIASES[first] || first;
+  return slug || String(p.id || '').toLowerCase();
+}
+function findProductBySlug(raw) {
+  const slug = String(raw || '').toLowerCase().replace(/^#/, '').trim();
+  if (!slug || !Array.isArray(storeProducts)) return null;
+  const canonical = PRODUCT_SLUG_ALIASES[slug] || slug;
+  return storeProducts.find(p => productSlug(p) === canonical || String(p.id).toLowerCase() === slug) || null;
+}
+function productWaMessage(p, variant) {
+  const name = p ? p.name : '';
+  const v = variant ? ` (${variant.name})` : '';
+  if (currentLang === 'en') return `Hi CyberTown Tech, I'm interested in ${name}${v}. Could you help me check availability and how to order?`;
+  if (currentLang === 'zh') return `你好 CyberTown Tech，我对 ${name}${v} 有兴趣，可以帮我确认选项和如何下单吗？`;
+  return `Hi CyberTown Tech, saya berminat dengan ${name}${v}. Boleh bantu saya semak pilihan dan cara order?`;
+}
+function productWaLink(p, variant) {
+  const num = String((heroConfig && heroConfig.whatsappNumber) || '601128043301').replace(/[^0-9]/g, '');
+  return `https://wa.me/${num}?text=${encodeURIComponent(productWaMessage(p, variant))}`;
+}
+// ── UTM / TRAFFIC SOURCE CAPTURE (30 days) ──
+function captureUtmParams() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+    const utm = {};
+    keys.forEach(k => {
+      const v = params.get(k);
+      if (v) utm[k] = String(v).slice(0, 120);
+    });
+    if (Object.keys(utm).length) {
+      utm.landing = (window.location.pathname + window.location.hash).slice(0, 200);
+      ctSetLocal('ct_utm', utm);
+    }
+  } catch (e) { /* ignore */ }
+}
+function getStoredUtm() {
+  try { return ctGetLocal('ct_utm'); } catch (e) { return null; }
+}
+
 function viewProductDetail(productId) {
   activeDetailProductId = productId;
   if (!storeSelections[productId]) storeSelections[productId] = { variantIndex: null, qty: 1 };
   goToPage('product-detail');
-  window.history.replaceState({ page: 'product-detail', productId: productId }, '', `#product-detail`);
+  const _dp = storeProducts.find(sp => sp.id === productId);
+  window.history.replaceState({ page: 'product-detail', productId: productId }, '', `#${_dp ? productSlug(_dp) : 'product-detail'}`);
   renderProductDetail();
 }
 
@@ -6298,6 +6377,10 @@ function renderProductDetail() {
         <button class="qty-btn" onclick="changeStoreQty('${p.id}', 1)">+</button>
       </div>
       <button class="add-cart-btn" id="addCartBtn_${p.id}" onclick="addToCart('${p.id}')">${t('addToCartBtn')}</button>
+      <a class="wa-order-btn" id="waOrderBtn_${p.id}" href="${productWaLink(p, selectedVariant)}" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        <span>${t('waOrderBtn')}</span>
+      </a>
       <div class="product-reviews-section" id="reviewsSection_${p.id}">
         <div class="reviews-loading">${t('loading')}</div>
       </div>
@@ -6322,6 +6405,8 @@ function pickVariant(productId, variantIndex) {
   document.querySelectorAll('.variant-pill').forEach((btn, i) => {
     btn.classList.toggle('selected', i === variantIndex);
   });
+  const waBtn = document.getElementById('waOrderBtn_' + productId);
+  if (waBtn) waBtn.href = productWaLink(p, v);
 }
 
 async function loadAndRenderReviews(productId) {
@@ -10279,6 +10364,7 @@ if (zone) {
 // ══════════════════════════════════════════
 async function init() {
   captureReferralParam();
+  captureUtmParams();
   applyLanguage();
   updateCartBadge();
 
@@ -10286,7 +10372,6 @@ async function init() {
   const validPages = ['home', 'products', 'cart', 'warranty', 'status', 'thankyou'];
   const hashPage = window.location.hash.replace('#', '');
   const initialPage = validPages.includes(hashPage) ? hashPage : 'home';
-
   if (!window.history.state) {
     window.history.replaceState({ page: initialPage }, '', window.location.pathname + (initialPage !== 'home' ? '#' + initialPage : ''));
   }
@@ -10303,6 +10388,8 @@ async function init() {
     clearTimeout(loaderSafety);
     hideLoader();
   }
+  // Deep link like #netflix, #neovpn, #canva opens that product after data loads
+  const deepLinkedProduct = (hashPage && !validPages.includes(hashPage)) ? findProductBySlug(hashPage) : null;
   renderProductGrid();
   renderProductGridHome();
   renderStoreGrid();
@@ -10312,7 +10399,13 @@ async function init() {
   renderMyOrdersHistory();
   applyLanguage();
 
-  if (initialPage === 'thankyou') {
+  if (deepLinkedProduct) {
+    activeDetailProductId = deepLinkedProduct.id;
+    if (!storeSelections[deepLinkedProduct.id]) storeSelections[deepLinkedProduct.id] = { variantIndex: null, qty: 1 };
+    window.history.replaceState({ page: 'product-detail', productId: deepLinkedProduct.id }, '', '#' + productSlug(deepLinkedProduct));
+    goToPage('product-detail', false);
+    renderProductDetail();
+  } else if (initialPage === 'thankyou') {
     goToThankYouPage(false);
   } else if (initialPage !== 'home') {
     goToPage(initialPage, false);
