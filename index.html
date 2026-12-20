@@ -708,6 +708,36 @@
     background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
   }
   .store-card-view-link{font-size:0.74rem;font-weight:600;color:var(--primary);white-space:nowrap;flex-shrink:0}
+  .store-card{position:relative}
+  .wish-btn{
+    position:absolute;top:8px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;
+    border:none;background:rgba(255,255,255,0.94);color:#9ca3af;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;
+    box-shadow:0 2px 8px rgba(0,0,0,0.1);transition:transform 0.2s,color 0.2s;
+  }
+  .wish-btn:hover{transform:scale(1.08)}
+  .wish-btn.saved{color:#e11d48}
+  .detail-action-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1.2rem}
+  .detail-action-btn{
+    display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:100px;
+    border:1.5px solid var(--border);background:var(--white);color:var(--text-gray);
+    font-size:0.8rem;font-weight:600;font-family:var(--font-body);cursor:pointer;transition:all 0.2s;
+  }
+  .detail-action-btn:hover{border-color:var(--primary);color:var(--primary)}
+  .detail-action-btn.saved{border-color:#fecdd3;color:#e11d48;background:#fff1f2}
+  .recently-row{display:flex;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+  .recently-row::-webkit-scrollbar{display:none}
+  .recent-card{
+    flex:0 0 132px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);
+    overflow:hidden;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;
+  }
+  .recent-card:hover{box-shadow:var(--shadow);border-color:rgba(107,14,255,0.25)}
+  .recent-card-img{width:100%;aspect-ratio:1/1;background:var(--gradient-soft);display:flex;align-items:center;justify-content:center;font-size:1.8rem;overflow:hidden}
+  .recent-card-img img{width:100%;height:100%;object-fit:cover}
+  .recent-card-body{padding:0.5rem 0.55rem}
+  .recent-card-name{font-size:0.75rem;font-weight:500;color:var(--text-dark);line-height:1.3;margin-bottom:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2em}
+  .recent-card-price{font-size:0.78rem;font-weight:700;color:var(--primary)}
+  @media(max-width:640px){.recent-card{flex:0 0 112px}.wish-btn{width:30px;height:30px;font-size:16px;top:6px;right:6px}}
   .view-product-btn{
     width:100%;padding:12px;background:var(--white);color:var(--primary);border:1.5px solid rgba(107,14,255,0.25);
     border-radius:100px;font-weight:600;font-size:0.85rem;cursor:pointer;transition:all 0.25s;
@@ -1638,6 +1668,12 @@
         <button class="store-chip" data-sort="price_asc" onclick="setStoreSortMode('price_asc')" data-i18n="storeSortPriceAsc">Price: Low to High</button>
         <button class="store-chip" data-sort="price_desc" onclick="setStoreSortMode('price_desc')" data-i18n="storeSortPriceDesc">Price: High to Low</button>
         <button class="store-chip" data-sort="most_variants" onclick="setStoreSortMode('most_variants')" data-i18n="storeSortMostOptions">Most Options</button>
+        <button class="store-chip" data-sort="wishlist" id="storeWishlistChip" onclick="setStoreSortMode('wishlist')">❤️ <span data-i18n="wishlistLabel">Saved</span> <span id="wishlistChipCount"></span></button>
+      </div>
+
+      <div id="recentlyViewedSection" style="display:none;margin-bottom:2rem">
+        <div class="related-products-heading" style="margin-top:1.4rem" data-i18n="recentlyViewedLabel">Recently Viewed</div>
+        <div class="recently-row" id="recentlyRow"></div>
       </div>
 
       <div id="comboDealsSection" style="display:none;margin-bottom:2.4rem">
@@ -3632,6 +3668,13 @@ const I18N = {
     storeSortPriceAsc: 'Price: Low to High',
     storeSortPriceDesc: 'Price: High to Low',
     storeSortMostOptions: 'Most Options',
+    wishlistLabel: 'Saved',
+    wishlistEmpty: 'No saved products yet. Tap the heart on any product to keep it here.',
+    saveLabel: 'Save',
+    savedLabel: 'Saved',
+    shareBtn: 'Share',
+    linkCopied: 'Link copied!',
+    recentlyViewedLabel: 'Recently Viewed',
     variantsCountTpl: '{n} options available',
     referralRewardAmountLabel: 'Reward Amount (RM) — credited automatically per approved referral',
     referrerAccountsTitle: '🎁 Referrer Accounts',
@@ -4228,6 +4271,13 @@ const I18N = {
     storeSortPriceAsc: 'Harga: Rendah ke Tinggi',
     storeSortPriceDesc: 'Harga: Tinggi ke Rendah',
     storeSortMostOptions: 'Paling Banyak Pilihan',
+    wishlistLabel: 'Disimpan',
+    wishlistEmpty: 'Belum ada produk disimpan. Tekan hati pada mana-mana produk untuk simpan di sini.',
+    saveLabel: 'Simpan',
+    savedLabel: 'Disimpan',
+    shareBtn: 'Kongsi',
+    linkCopied: 'Pautan disalin!',
+    recentlyViewedLabel: 'Baru Dilihat',
     variantsCountTpl: '{n} pilihan tersedia',
     referralRewardAmountLabel: 'Jumlah Reward (RM) — automatik dikreditkan setiap referral diluluskan',
     referrerAccountsTitle: '🎁 Akaun Referrer',
@@ -4824,6 +4874,13 @@ const I18N = {
     storeSortPriceAsc: '价格：从低到高',
     storeSortPriceDesc: '价格：从高到低',
     storeSortMostOptions: '最多选项',
+    wishlistLabel: '收藏',
+    wishlistEmpty: '还没有收藏的产品。点击产品上的爱心即可收藏。',
+    saveLabel: '收藏',
+    savedLabel: '已收藏',
+    shareBtn: '分享',
+    linkCopied: '链接已复制！',
+    recentlyViewedLabel: '最近浏览',
     variantsCountTpl: '{n} 个选项可选',
     referralRewardAmountLabel: '奖励金额 (RM) — 每次批准推荐后自动入账',
     referrerAccountsTitle: '🎁 推荐人账户',
@@ -6160,6 +6217,87 @@ let reviewRating = 0; // currently selected star rating in form
 
 let storeSearchQuery = '';
 let storeSortMode = 'default';
+let wishlistIds = (ctGetLocal('ct_wishlist') || []).filter(id => typeof id === 'string');
+
+function isWishlisted(id) { return wishlistIds.includes(id); }
+function saveWishlist() {
+  ctSetLocal('ct_wishlist', wishlistIds);
+  const countEl = document.getElementById('wishlistChipCount');
+  if (countEl) countEl.textContent = wishlistIds.length ? `(${wishlistIds.length})` : '';
+}
+function toggleWishlist(id, ev) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  const nowSaved = !isWishlisted(id);
+  wishlistIds = nowSaved ? [id, ...wishlistIds.filter(x => x !== id)] : wishlistIds.filter(x => x !== id);
+  saveWishlist();
+  document.querySelectorAll(`[data-wish-id="${id}"]`).forEach(el => {
+    el.classList.toggle('saved', nowSaved);
+    const sym = el.querySelector('.wish-sym');
+    if (sym) sym.textContent = nowSaved ? '♥' : '♡';
+    const label = el.querySelector('[data-wish-label]');
+    if (label) label.textContent = nowSaved ? t('savedLabel') : t('saveLabel');
+    el.setAttribute('aria-pressed', nowSaved ? 'true' : 'false');
+  });
+  if (storeSortMode === 'wishlist') renderStoreGrid();
+}
+function wishBtnHtml(p) {
+  const saved = isWishlisted(p.id);
+  return `<button class="wish-btn ${saved ? 'saved' : ''}" data-wish-id="${p.id}" aria-pressed="${saved}" aria-label="${saved ? t('savedLabel') : t('saveLabel')} ${escapeHtml(p.name)}" onclick="toggleWishlist('${p.id}', event)"><span class="wish-sym">${saved ? '♥' : '♡'}</span></button>`;
+}
+function shareProduct(id) {
+  const p = storeProducts.find(sp => sp.id === id);
+  if (!p) return;
+  const slug = productSlug(p);
+  const url = `https://shop.cybertowntech.my/?utm_source=share&utm_medium=referral&utm_campaign=produk&utm_content=${slug}#${slug}`;
+  const text = `${p.name} | CyberTown Tech`;
+  if (navigator.share) {
+    navigator.share({ title: p.name, text, url }).catch(() => {});
+    return;
+  }
+  const done = () => showToast(t('linkCopied'));
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(done).catch(() => fallbackCopy(url, done));
+  } else {
+    fallbackCopy(url, done);
+  }
+}
+function fallbackCopy(text, done) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    done();
+  } catch (e) { showToast(text, true); }
+}
+function recordRecentlyViewed(id) {
+  if (!id) return;
+  const list = (ctGetLocal('ct_recent') || []).filter(x => x !== id);
+  list.unshift(id);
+  ctSetLocal('ct_recent', list.slice(0, 6));
+  renderRecentlyViewed();
+}
+function renderRecentlyViewed() {
+  const section = document.getElementById('recentlyViewedSection');
+  const row = document.getElementById('recentlyRow');
+  if (!section || !row) return;
+  const ids = ctGetLocal('ct_recent') || [];
+  const items = ids.map(id => storeProducts.find(p => p.id === id)).filter(p => p && p.active && p.variants && p.variants.length);
+  if (!items.length) { section.style.display = 'none'; row.innerHTML = ''; return; }
+  section.style.display = 'block';
+  row.innerHTML = items.map(p => {
+    const cheapest = p.variants.reduce((min, v) => Number(v.price) < Number(min.price) ? v : min, p.variants[0]);
+    return `<div class="recent-card" onclick="viewProductDetail('${p.id}')">
+      <div class="recent-card-img">${p.imageUrl ? `<img src="${p.imageUrl}" alt="${escapeHtml(p.name)}" loading="lazy"/>` : '🛍️'}</div>
+      <div class="recent-card-body">
+        <div class="recent-card-name">${escapeHtml(p.name)}</div>
+        <div class="recent-card-price">RM ${Number(cheapest.price).toFixed(2)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
 
 function onStoreSearchInput() {
   storeSearchQuery = (document.getElementById('storeSearchInput')?.value || '').trim().toLowerCase();
@@ -6191,8 +6329,15 @@ function renderStoreGrid() {
     activeStore = [...activeStore].sort((a, b) => b.variants.length - a.variants.length);
   }
 
+  if (storeSortMode === 'wishlist') {
+    activeStore = activeStore.filter(p => isWishlisted(p.id));
+  }
+
   if (!activeStore.length) {
     grid.innerHTML = '';
+    noMsg.innerHTML = storeSortMode === 'wishlist'
+      ? `<div style="font-size:2rem;margin-bottom:0.8rem">💔</div><div>${t('wishlistEmpty')}</div>`
+      : `<div style="font-size:2rem;margin-bottom:0.8rem">🛍️</div><div>${t('noStoreProducts')}</div>`;
     noMsg.style.display = 'block';
     return;
   }
@@ -6202,7 +6347,8 @@ function renderStoreGrid() {
     const cheapest = cheapestOf(p);
     return `
       <div class="store-card" onclick="viewProductDetail('${p.id}')">
-        <div class="store-card-img">${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}"/>` : '🛍️'}</div>
+        ${wishBtnHtml(p)}
+        <div class="store-card-img">${p.imageUrl ? `<img src="${p.imageUrl}" alt="${escapeHtml(p.name)}"/>` : '🛍️'}</div>
         <div class="store-card-body">
           <div class="store-card-name">${p.name}</div>
           ${p.variants.length > 1 ? `<div class="store-card-variants">${t('variantsCountTpl').replace('{n}', p.variants.length)}</div>` : ''}
@@ -6342,6 +6488,7 @@ function renderProductDetail() {
   if (!container) return;
   const p = storeProducts.find(sp => sp.id === activeDetailProductId);
   if (!p) { container.innerHTML = ''; return; }
+  recordRecentlyViewed(p.id);
   const sel = storeSelections[p.id];
   const selectedVariant = sel.variantIndex !== null ? p.variants[sel.variantIndex] : null;
   const displayPrice = selectedVariant ? Number(selectedVariant.price).toFixed(2) : null;
@@ -6368,6 +6515,10 @@ function renderProductDetail() {
     <div class="product-detail-img">${p.imageUrl ? `<img src="${p.imageUrl}" alt="${p.name}"/>` : '🛍️'}</div>
     <div>
       <div class="product-detail-name">${p.name}</div>
+      <div class="detail-action-row">
+        <button class="detail-action-btn ${isWishlisted(p.id) ? 'saved' : ''}" data-wish-id="${p.id}" aria-pressed="${isWishlisted(p.id)}" onclick="toggleWishlist('${p.id}', event)"><span class="wish-sym">${isWishlisted(p.id) ? '♥' : '♡'}</span> <span data-wish-label>${isWishlisted(p.id) ? t('savedLabel') : t('saveLabel')}</span></button>
+        <button class="detail-action-btn" onclick="shareProduct('${p.id}')">🔗 <span>${t('shareBtn')}</span></button>
+      </div>
       ${p.description ? `<div class="product-detail-desc">${p.description}</div>` : ''}
       ${variantPickerHtml}
       <div class="product-detail-price" id="detailPrice_${p.id}">${displayPrice ? `RM ${displayPrice}` : `<span style="font-size:1rem;font-weight:500;color:var(--text-gray)">${t('selectVariantToSeePriceLabel')}</span>`}</div>
@@ -6524,6 +6675,7 @@ function renderRelatedProducts(currentProduct) {
         const cheapest = rp.variants.reduce((min, v) => Number(v.price) < Number(min.price) ? v : min, rp.variants[0]);
         return `
           <div class="store-card">
+            ${wishBtnHtml(rp)}
             <div class="store-card-img">${rp.imageUrl ? `<img src="${rp.imageUrl}" alt="${rp.name}"/>` : '🛍️'}</div>
             <div class="store-card-body">
               <div class="store-card-name">${rp.name}</div>
@@ -10393,6 +10545,8 @@ async function init() {
   renderProductGrid();
   renderProductGridHome();
   renderStoreGrid();
+  saveWishlist();
+  renderRecentlyViewed();
   renderComboGrid();
   renderCart();
   restoreCheckoutForm();
