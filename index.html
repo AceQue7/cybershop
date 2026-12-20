@@ -1387,6 +1387,32 @@
 
   /* ── MAGNETIC BUTTON WRAPPER ── */
   .magnetic{display:inline-block;will-change:transform}
+
+  /* ── REWARDS, TIMELINE, PWA ── */
+  .reward-box{display:flex;gap:8px;margin-top:1rem}
+  .reward-box input{flex:1;padding:11px 16px;border:1.5px solid var(--border);border-radius:100px;font-size:13px;font-family:var(--font-body);outline:none;text-transform:uppercase;min-width:0}
+  .reward-box input:focus{border-color:var(--primary)}
+  .reward-btn{padding:11px 16px;border:none;border-radius:100px;background:var(--text-dark);color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font-body);white-space:nowrap}
+  .reward-msg{font-size:12px;margin-top:6px;color:var(--text-gray)}
+  .reward-msg.ok{color:#059669}
+  .reward-msg.err{color:#dc2626}
+  .loyalty-box{margin-top:0.8rem;padding:0.9rem 1rem;border:1.5px dashed var(--border);border-radius:var(--radius-sm);background:var(--white)}
+  .loyalty-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text-dark)}
+  .loyalty-sub{font-size:12px;color:var(--text-gray);margin-top:3px;line-height:1.5}
+  .loyalty-redeem{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;font-weight:600;color:var(--text-dark);cursor:pointer}
+  .store-card-rating{font-size:11px;color:#b45309;margin-bottom:3px;font-weight:600}
+  .order-timeline{display:flex;gap:6px;margin-top:0.8rem}
+  .order-step{flex:1;text-align:center;font-size:10px;line-height:1.25;color:var(--text-gray)}
+  .order-step .dot{display:block;height:6px;border-radius:100px;background:var(--border);margin-bottom:5px}
+  .order-step.done .dot{background:#10b981}
+  .order-step.done{color:#059669;font-weight:600}
+  .order-step.now .dot{background:var(--primary)}
+  .order-step.now{color:var(--primary);font-weight:600}
+  .order-history-actions{display:flex;gap:8px;margin-top:0.6rem;flex-wrap:wrap}
+  .pwa-install-btn{position:fixed;left:18px;bottom:86px;z-index:950;display:none;align-items:center;gap:6px;padding:10px 14px;border-radius:100px;border:none;background:var(--text-dark);color:#fff;font-size:12px;font-weight:600;box-shadow:var(--shadow);cursor:pointer;font-family:var(--font-body)}
+  .pwa-install-btn.show{display:flex}
+  .qr-receipt-remove{margin-top:6px;padding:6px 12px;border-radius:100px;border:1px solid var(--border);background:#fff;font-size:11px;font-weight:600;cursor:pointer;color:#dc2626}
+  @media(max-width:640px){.pwa-install-btn{left:14px;bottom:80px;padding:9px 12px;font-size:11px}}
 </style>
 <!-- three.js/gsap/lenis moved just before the main script, further down, so the
      page's HTML/CSS can paint immediately instead of waiting on these to load -->
@@ -1454,6 +1480,7 @@
 </div>
 
 <!-- WHATSAPP FLOATING BUTTON -->
+<button class="pwa-install-btn" id="pwaInstallBtn" onclick="installPwa()">📲 <span data-i18n="installAppBtn">Install App</span></button>
 <a class="wa-fab" href="https://wa.me/601128043301" target="_blank" rel="noopener" aria-label="WhatsApp Support">
   <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
 </a>
@@ -1755,8 +1782,19 @@
               <span style="font-size:13px;font-weight:600" id="referrerCreditLabel"></span>
             </label>
           </div>
-          <div class="cart-summary">
+          <div class="reward-box">
+            <input id="couponCodeInput" type="text" data-i18n-placeholder="couponPh" placeholder="Coupon code" autocomplete="off"/>
+            <button class="reward-btn" id="couponApplyBtn" onclick="applyCouponFromInput()"><span data-i18n="applyCouponBtn">Apply</span></button>
+          </div>
+          <div class="reward-msg" id="couponMsg"></div>
+          <div class="cart-summary" style="margin-top:0.8rem">
             <div class="cart-summary-row"><span data-i18n="cartItemsCount">Items</span><span id="cartItemCount">0</span></div>
+            <div class="cart-summary-row" id="couponAppliedRow" style="display:none;color:#059669">
+              <span><span data-i18n="couponAppliedLabel">Coupon Discount</span> <span id="couponAppliedCode" style="font-size:11px;opacity:0.8"></span></span><span id="couponAppliedAmount">-RM 0.00</span>
+            </div>
+            <div class="cart-summary-row" id="loyaltyAppliedRow" style="display:none;color:#059669">
+              <span data-i18n="loyaltyAppliedLabel">Points Redeemed</span><span id="loyaltyAppliedAmount">-RM 0.00</span>
+            </div>
             <div class="cart-summary-row" id="referrerCreditAppliedRow" style="display:none;color:#059669">
               <span data-i18n="referrerCreditAppliedLabel">Store Credit Applied</span><span id="referrerCreditAppliedAmount">-RM 0.00</span>
             </div>
@@ -1769,11 +1807,17 @@
           </div>
           <div class="field-group">
             <label class="field-label"><span data-i18n="cartPhoneLabel">WhatsApp Number</span> <span class="req">*</span></label>
-            <input class="field-input" type="tel" id="cartCustomerPhone" placeholder="e.g. 0123456789" oninput="ctSetLocal('ct_checkout_phone', this.value)"/>
+            <input class="field-input" type="tel" id="cartCustomerPhone" placeholder="e.g. 0123456789" oninput="ctSetLocal('ct_checkout_phone', this.value); onLoyaltyPhoneInput()" onblur="lookupLoyaltyForPhone()"/>
           </div>
           <div class="field-group">
             <label class="field-label"><span data-i18n="cartEmailLabel">Email</span> <span style="color:var(--text-gray);font-weight:400" data-i18n="optional">(optional)</span></label>
             <input class="field-input" type="email" id="cartCustomerEmail" placeholder="you@example.com" oninput="ctSetLocal('ct_checkout_email', this.value)"/>
+          </div>
+
+          <div class="loyalty-box" id="loyaltyBox" style="display:none">
+            <div class="loyalty-head"><span>💎 <span data-i18n="loyaltyTitle">Loyalty Points</span></span><span id="loyaltyPointsLabel"></span></div>
+            <div class="loyalty-sub" id="loyaltyHint"></div>
+            <label class="loyalty-redeem" id="loyaltyRedeemRow" style="display:none"><input type="checkbox" id="loyaltyRedeemToggle" onchange="onLoyaltyRedeemToggle()"/> <span id="loyaltyRedeemLabel"></span></label>
           </div>
 
           <button class="checkout-btn" id="checkoutBtnCreditOnly" style="display:none;background:linear-gradient(135deg,#059669,#047857)" onclick="checkoutWithCreditOnly()"><span data-i18n="checkoutBtnCreditOnly">✅ Pay with Store Credit</span></button>
@@ -1830,6 +1874,7 @@
         <div class="thank-you-icon" id="thankYouIcon">✅</div>
         <div class="thank-you-title" id="thankYouTitle" data-i18n="thankYouTitlePaid">Thank You for Your Order!</div>
         <div class="thank-you-sub" id="thankYouSub" data-i18n="thankYouSubPaid">Your payment has been received. We're getting your order ready.</div>
+        <div id="thankYouTimeline"></div>
 
         <div class="order-summary-box">
           <div class="order-summary-row">
@@ -2313,6 +2358,7 @@
       <button class="admin-tab" id="tabBtnStock" onclick="switchAdminTab('stock')" data-i18n="adminTabStock">🗄️ Stock</button>
       <button class="admin-tab" id="tabBtnAgents" onclick="switchAdminTab('agents')">🧑‍💼 Agents</button>
       <button class="admin-tab" id="tabBtnPayment" onclick="switchAdminTab('payment')" data-i18n="adminTabPayment">💳 Payment</button>
+      <button class="admin-tab" id="tabBtnRewards" onclick="switchAdminTab('rewards')">🎟️ <span data-i18n="adminTabRewards">Coupons &amp; Loyalty</span></button>
     </div>
 
     <!-- HERO TAB -->
@@ -2913,6 +2959,60 @@
         </div>
       </div>
     </div>
+    <!-- REWARDS TAB -->
+    <div class="admin-tab-panel" id="tabPanelRewards">
+      <div class="config-panel">
+        <div class="config-title" data-i18n="adminCouponsTitle">🎟️ Coupons</div>
+        <div class="field-note" style="margin-bottom:1rem" data-i18n="adminCouponsHint">Create discount codes for customers. Leave expiry and usage limit empty for no limit.</div>
+        <div class="field-group field-row">
+          <label class="field-label" data-i18n="couponCodeLabel">Coupon Code</label>
+          <input class="field-input" id="newCouponCode" placeholder="e.g. MERDEKA10" style="text-transform:uppercase"/>
+        </div>
+        <div class="field-group field-row">
+          <label class="field-label" data-i18n="couponTypeLabel">Discount Type</label>
+          <select class="field-select" id="newCouponType"><option value="percent">%</option><option value="fixed">RM</option></select>
+        </div>
+        <div class="field-group field-row">
+          <label class="field-label" data-i18n="couponValueLabel">Discount Value</label>
+          <input class="field-input" type="number" step="0.01" min="0" id="newCouponValue" placeholder="10"/>
+        </div>
+        <div class="field-group field-row">
+          <label class="field-label" data-i18n="couponMinSpendLabel">Min Spend (RM)</label>
+          <input class="field-input" type="number" step="0.01" min="0" id="newCouponMinSpend" placeholder="0"/>
+        </div>
+        <div class="field-group field-row">
+          <label class="field-label" data-i18n="couponExpiryLabel">Expiry Date (optional)</label>
+          <input class="field-input" type="date" id="newCouponExpiry"/>
+        </div>
+        <div class="field-group field-row">
+          <label class="field-label" data-i18n="couponLimitLabel">Usage Limit (0 = unlimited)</label>
+          <input class="field-input" type="number" min="0" id="newCouponLimit" placeholder="0"/>
+        </div>
+        <button class="save-config-btn" onclick="createCoupon()" data-i18n="couponAddBtn">Add Coupon</button>
+        <div id="adminCouponsList" style="margin-top:1.2rem"></div>
+      </div>
+      <div class="config-panel" style="margin-top:1.2rem">
+        <div class="config-title" data-i18n="adminLoyaltyTitle">💎 Loyalty Program</div>
+        <div class="field-note" style="margin-bottom:1rem" data-i18n="adminLoyaltyHint">Points are awarded when an order is marked paid. Turn off to pause the program.</div>
+        <label style="display:flex;align-items:center;gap:8px;margin-bottom:0.8rem;font-size:13px;color:var(--text-gray)">
+          <input type="checkbox" id="loyaltyEnabled"/> <span data-i18n="loyaltyEnableLabel">Enable Loyalty Program</span>
+        </label>
+        <div class="field-group field-row">
+          <label class="field-label" data-i18n="loyaltyPtsPerRmLabel">Points per RM1 spent</label>
+          <input class="field-input" type="number" step="0.01" min="0" id="loyaltyPointsPerRm"/>
+        </div>
+        <div class="field-group field-row">
+          <label class="field-label" data-i18n="loyaltyPointValueLabel">Value of 1 point (RM)</label>
+          <input class="field-input" type="number" step="0.001" min="0" id="loyaltyPointValue"/>
+        </div>
+        <div class="field-group field-row">
+          <label class="field-label" data-i18n="loyaltyMinRedeemLabel">Minimum points to redeem</label>
+          <input class="field-input" type="number" min="1" id="loyaltyMinRedeem"/>
+        </div>
+        <button class="save-config-btn" onclick="saveLoyaltySettings()" data-i18n="adminSaveBtn">Save &amp; Apply</button>
+        <span class="save-ok" id="saveOkLoyalty" data-i18n="adminSaved">✓ Saved!</span>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -3137,6 +3237,8 @@ function viewOrderFromHistory(orderId) {
   goToThankYouPage(true);
 }
 let cart = ctGetLocal('ct_cart') || [];
+// Never keep bulky base64 images in the saved cart (resolve from storeProducts at render time)
+if (Array.isArray(cart)) cart.forEach(c => { if (c && c.imageUrl && String(c.imageUrl).startsWith('data:')) c.imageUrl = null; });
 let heroConfig = { badge: '', title: '', sub: '', ctaText: '', cta2Text: '', instagramUrl: 'https://www.instagram.com/luclq.7?igsh=Y2JhNHQxaWx4dWR1&utm_source=qr', whatsappNumber: '601128043301', promoEnabled: false, promoText: '', promoEndAt: '' };
 
 // ── Referrer Dashboard state ──
@@ -3670,6 +3772,50 @@ const I18N = {
     storeSortMostOptions: 'Most Options',
     wishlistLabel: 'Saved',
     wishlistEmpty: 'No saved products yet. Tap the heart on any product to keep it here.',
+    applyCouponBtn: 'Apply',
+    couponPh: 'Coupon code',
+    couponAppliedLabel: 'Coupon Discount',
+    couponAppliedOk: 'Coupon applied!',
+    couponRemoved: 'Coupon removed.',
+    couponInvalid: 'Invalid or expired coupon code.',
+    couponMinSpend: 'Minimum spend not met for this coupon.',
+    loyaltyTitle: 'Loyalty Points',
+    loyaltyPointsBal: 'You have {n} points',
+    loyaltyHint: 'Enter your WhatsApp number above to check your points.',
+    loyaltyRedeemTpl: 'Use {n} points (-RM {amt})',
+    loyaltyNotEnough: 'Collect at least {n} points to redeem.',
+    loyaltyAppliedLabel: 'Points Redeemed',
+    loyaltyEarnNote: 'Earn {n} points on this order.',
+    buyAgainBtn: 'Buy Again',
+    buyAgainAdded: 'Items added to cart.',
+    timelineReceived: 'Received',
+    timelinePaid: 'Paid',
+    timelineDone: 'Completed',
+    installAppBtn: 'Install App',
+    copyAccountBtn: 'Copy Account No.',
+    accountCopied: 'Account number copied!',
+    adminTabRewards: 'Coupons & Loyalty',
+    adminCouponsTitle: '🎟️ Coupons',
+    adminCouponsHint: 'Create discount codes for customers. Leave expiry and usage limit empty for no limit.',
+    couponCodeLabel: 'Coupon Code',
+    couponTypeLabel: 'Discount Type',
+    couponValueLabel: 'Discount Value',
+    couponMinSpendLabel: 'Min Spend (RM)',
+    couponExpiryLabel: 'Expiry Date (optional)',
+    couponLimitLabel: 'Usage Limit (0 = unlimited)',
+    couponAddBtn: 'Add Coupon',
+    couponCreated: 'Coupon created.',
+    couponDeleted: 'Coupon deleted.',
+    confirmDeleteCoupon: 'Delete this coupon?',
+    noCouponsYet: 'No coupons yet.',
+    couponUsedTpl: 'Used {u}/{l}',
+    adminLoyaltyTitle: '💎 Loyalty Program',
+    adminLoyaltyHint: 'Points are awarded when an order is marked paid. Turn off to pause the program.',
+    loyaltyEnableLabel: 'Enable Loyalty Program',
+    loyaltyPtsPerRmLabel: 'Points per RM1 spent',
+    loyaltyPointValueLabel: 'Value of 1 point (RM)',
+    loyaltyMinRedeemLabel: 'Minimum points to redeem',
+    loyaltySaved: 'Loyalty settings saved.',
     saveLabel: 'Save',
     savedLabel: 'Saved',
     shareBtn: 'Share',
@@ -4273,6 +4419,50 @@ const I18N = {
     storeSortMostOptions: 'Paling Banyak Pilihan',
     wishlistLabel: 'Disimpan',
     wishlistEmpty: 'Belum ada produk disimpan. Tekan hati pada mana-mana produk untuk simpan di sini.',
+    applyCouponBtn: 'Guna',
+    couponPh: 'Kod kupon',
+    couponAppliedLabel: 'Diskaun Kupon',
+    couponAppliedOk: 'Kupon berjaya digunakan!',
+    couponRemoved: 'Kupon dibuang.',
+    couponInvalid: 'Kod kupon tidak sah atau tamat tempoh.',
+    couponMinSpend: 'Belum cukup jumlah minimum untuk kupon ini.',
+    loyaltyTitle: 'Mata Setia',
+    loyaltyPointsBal: 'Anda ada {n} mata',
+    loyaltyHint: 'Masukkan nombor WhatsApp di atas untuk semak mata anda.',
+    loyaltyRedeemTpl: 'Guna {n} mata (-RM {amt})',
+    loyaltyNotEnough: 'Kumpul sekurang-kurangnya {n} mata untuk tebus.',
+    loyaltyAppliedLabel: 'Mata Ditebus',
+    loyaltyEarnNote: 'Dapat {n} mata untuk order ini.',
+    buyAgainBtn: 'Beli Semula',
+    buyAgainAdded: 'Item ditambah ke troli.',
+    timelineReceived: 'Diterima',
+    timelinePaid: 'Dibayar',
+    timelineDone: 'Selesai',
+    installAppBtn: 'Pasang App',
+    copyAccountBtn: 'Salin No. Akaun',
+    accountCopied: 'Nombor akaun disalin!',
+    adminTabRewards: 'Kupon & Setia',
+    adminCouponsTitle: '🎟️ Kupon',
+    adminCouponsHint: 'Cipta kod diskaun untuk pelanggan. Biarkan tarikh luput dan had penggunaan kosong untuk tanpa had.',
+    couponCodeLabel: 'Kod Kupon',
+    couponTypeLabel: 'Jenis Diskaun',
+    couponValueLabel: 'Nilai Diskaun',
+    couponMinSpendLabel: 'Belanja Minimum (RM)',
+    couponExpiryLabel: 'Tarikh Luput (pilihan)',
+    couponLimitLabel: 'Had Penggunaan (0 = tanpa had)',
+    couponAddBtn: 'Tambah Kupon',
+    couponCreated: 'Kupon dicipta.',
+    couponDeleted: 'Kupon dipadam.',
+    confirmDeleteCoupon: 'Padam kupon ini?',
+    noCouponsYet: 'Belum ada kupon.',
+    couponUsedTpl: 'Diguna {u}/{l}',
+    adminLoyaltyTitle: '💎 Program Setia',
+    adminLoyaltyHint: 'Mata diberi apabila order ditanda dibayar. Tutup untuk jeda program.',
+    loyaltyEnableLabel: 'Aktifkan Program Setia',
+    loyaltyPtsPerRmLabel: 'Mata bagi setiap RM1 belanja',
+    loyaltyPointValueLabel: 'Nilai 1 mata (RM)',
+    loyaltyMinRedeemLabel: 'Minimum mata untuk tebus',
+    loyaltySaved: 'Tetapan setia disimpan.',
     saveLabel: 'Simpan',
     savedLabel: 'Disimpan',
     shareBtn: 'Kongsi',
@@ -4876,6 +5066,50 @@ const I18N = {
     storeSortMostOptions: '最多选项',
     wishlistLabel: '收藏',
     wishlistEmpty: '还没有收藏的产品。点击产品上的爱心即可收藏。',
+    applyCouponBtn: '使用',
+    couponPh: '优惠码',
+    couponAppliedLabel: '优惠券折扣',
+    couponAppliedOk: '优惠码已使用！',
+    couponRemoved: '优惠码已移除。',
+    couponInvalid: '优惠码无效或已过期。',
+    couponMinSpend: '未达到此优惠码的最低消费。',
+    loyaltyTitle: '积分',
+    loyaltyPointsBal: '您有 {n} 积分',
+    loyaltyHint: '在上方输入 WhatsApp 号码查询积分。',
+    loyaltyRedeemTpl: '使用 {n} 积分 (-RM {amt})',
+    loyaltyNotEnough: '至少需要 {n} 积分才能兑换。',
+    loyaltyAppliedLabel: '已兑换积分',
+    loyaltyEarnNote: '此订单可获得 {n} 积分。',
+    buyAgainBtn: '再次购买',
+    buyAgainAdded: '商品已加入购物车。',
+    timelineReceived: '已收到',
+    timelinePaid: '已付款',
+    timelineDone: '已完成',
+    installAppBtn: '安装应用',
+    copyAccountBtn: '复制账号号码',
+    accountCopied: '账号号码已复制！',
+    adminTabRewards: '优惠券与积分',
+    adminCouponsTitle: '🎟️ 优惠券',
+    adminCouponsHint: '创建客户折扣码。留空有效期和使用上限表示无限制。',
+    couponCodeLabel: '优惠码',
+    couponTypeLabel: '折扣类型',
+    couponValueLabel: '折扣值',
+    couponMinSpendLabel: '最低消费 (RM)',
+    couponExpiryLabel: '有效期（可选）',
+    couponLimitLabel: '使用上限（0 = 无限制）',
+    couponAddBtn: '添加优惠券',
+    couponCreated: '优惠券已创建。',
+    couponDeleted: '优惠券已删除。',
+    confirmDeleteCoupon: '删除此优惠码？',
+    noCouponsYet: '暂无优惠码。',
+    couponUsedTpl: '已用 {u}/{l}',
+    adminLoyaltyTitle: '💎 会员积分计划',
+    adminLoyaltyHint: '订单标记为已付款后发放积分。关闭即可暂停计划。',
+    loyaltyEnableLabel: '启用积分计划',
+    loyaltyPtsPerRmLabel: '每消费 RM1 获得积分',
+    loyaltyPointValueLabel: '1 积分价值 (RM)',
+    loyaltyMinRedeemLabel: '最低兑换积分',
+    loyaltySaved: '积分设置已保存。',
     saveLabel: '收藏',
     savedLabel: '已收藏',
     shareBtn: '分享',
@@ -5002,7 +5236,7 @@ function goToPage(pageName, pushHistory) {
 
   if (pageName === 'cart') renderCart();
   if (pageName === 'products') { renderStoreGrid(); renderComboGrid(); }
-  if (pageName === 'status') renderMyOrdersHistory();
+  if (pageName === 'status') { renderMyOrdersHistory(); syncOrderHistoryFromServer(); }
   if (pageName === 'warranty') { /* already rendered on init */ }
 
   refreshScrollTriggers();
@@ -5554,7 +5788,11 @@ function renderMyOrdersHistory() {
         <div class="sub-fields" style="margin-top:0.5rem">
           <div class="sub-field"><span class="sub-field-val">${itemsSummary}</span></div>
         </div>
-        <button class="add-field-btn" style="margin-top:0.6rem" onclick="viewOrderFromHistory('${o.id}')">${t('myOrdersViewBtn')}</button>
+        ${orderTimelineHtml(o.paymentStatus || 'pending', !!(o.deliveredStock && o.deliveredStock.length))}
+        <div class="order-history-actions">
+          <button class="add-field-btn" onclick="viewOrderFromHistory('${o.id}')">${t('myOrdersViewBtn')}</button>
+          ${o.paymentStatus === 'paid' ? `<button class="add-field-btn" onclick="buyAgainFromHistory('${o.id}')">🔁 ${t('buyAgainBtn')}</button>` : ''}
+        </div>
       </div>`;
   }).join('');
 }
@@ -5759,12 +5997,18 @@ async function insertOrder(order) {
       customer_info: _customerInfo,
       payment_status: order.paymentStatus || 'pending',
       payment_method: order.paymentMethod || 'online',
-      receipt_image: order.receiptImage || null
+      receipt_image: order.receiptImage || null,
+      coupon_code: order.couponCode || null,
+      coupon_discount: Number(order.couponDiscount || 0),
+      points_used: Number(order.pointsUsed || 0),
+      points_earned: Number(order.pointsEarned || 0)
     })
   });
   await captureReferralIfAny(order);
   await markCartRecovered(order.customerInfo && order.customerInfo.phone);
   await redeemReferrerCreditIfApplied(order);
+  await processRewardsOnOrderPlaced(order);
+  if ((order.paymentStatus || 'pending') === 'paid') await creditLoyaltyPointsForOrder(order.id);
   localStorage.removeItem('ct_checkout_name');
   localStorage.removeItem('ct_checkout_phone');
   localStorage.removeItem('ct_checkout_email');
@@ -5876,6 +6120,7 @@ async function approveQrOrder(orderId) {
     headers: { 'Prefer': 'return=minimal' },
     body: JSON.stringify({ payment_status: 'paid' })
   });
+  await creditLoyaltyPointsForOrder(orderId);
 }
 
 async function loadPaymentSettings() {
@@ -6218,6 +6463,380 @@ let reviewRating = 0; // currently selected star rating in form
 let storeSearchQuery = '';
 let storeSortMode = 'default';
 let wishlistIds = (ctGetLocal('ct_wishlist') || []).filter(id => typeof id === 'string');
+// Coupons, loyalty, ratings, PWA
+let appliedCoupon = null;
+let loyaltySettings = { enabled: false, points_per_rm: 1, point_value_rm: 0.01, min_redeem_points: 100 };
+let loyaltyMember = null;
+let appliedLoyaltyPoints = 0;
+let loyaltyLookupTimer = null;
+let reviewsSummary = {};
+let deferredPwaPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPwaPrompt = e;
+  document.getElementById('pwaInstallBtn')?.classList.add('show');
+});
+window.addEventListener('appinstalled', () => {
+  deferredPwaPrompt = null;
+  document.getElementById('pwaInstallBtn')?.classList.remove('show');
+});
+async function installPwa() {
+  if (!deferredPwaPrompt) return;
+  deferredPwaPrompt.prompt();
+  try { await deferredPwaPrompt.userChoice; } catch (e) {}
+  deferredPwaPrompt = null;
+  document.getElementById('pwaInstallBtn')?.classList.remove('show');
+}
+
+// ══════════════════════════════════════════
+// ── REWARDS: COUPONS + LOYALTY + RATINGS + TIMELINE ──
+// ══════════════════════════════════════════
+function normalizePhoneKey(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.startsWith('0')) d = '60' + d.slice(1);
+  return d;
+}
+function calcPointsEarned(amount) {
+  if (!loyaltySettings.enabled) return 0;
+  const pts = Math.floor(Number(amount || 0) * Number(loyaltySettings.points_per_rm || 0));
+  return pts > 0 ? pts : 0;
+}
+function cartItemImage(item) {
+  if (!item) return '';
+  if (item.productId) {
+    const p = storeProducts.find(x => x.id === item.productId);
+    if (p && p.imageUrl) return p.imageUrl;
+  }
+  return (item.imageUrl && !String(item.imageUrl).startsWith('data:')) ? item.imageUrl : '';
+}
+async function loadRewardsData() {
+  try {
+    const rows = await sbFetch('loyalty_settings?id=eq.1&select=*');
+    if (rows && rows[0]) {
+      loyaltySettings = {
+        enabled: !!rows[0].enabled,
+        points_per_rm: Number(rows[0].points_per_rm || 0),
+        point_value_rm: Number(rows[0].point_value_rm || 0.01),
+        min_redeem_points: Number(rows[0].min_redeem_points || 100)
+      };
+    }
+  } catch (e) { console.warn('loadRewardsData', e); }
+}
+async function loadReviewsSummary() {
+  try {
+    const rows = await sbFetch('product_reviews?status=eq.approved&select=product_id,rating');
+    const map = {};
+    (rows || []).forEach(r => {
+      const id = r.product_id; if (!id) return;
+      const x = map[id] || (map[id] = { sum: 0, count: 0 });
+      x.sum += Number(r.rating) || 0; x.count++;
+    });
+    Object.keys(map).forEach(k => { map[k] = { avg: map[k].sum / map[k].count, count: map[k].count }; });
+    reviewsSummary = map;
+    if (currentPage === 'products') renderStoreGrid();
+  } catch (e) { console.warn('loadReviewsSummary', e); }
+}
+function ratingHtmlFor(productId) {
+  const s = reviewsSummary[productId];
+  if (!s || !s.count) return '';
+  return `<div class="store-card-rating">★ ${s.avg.toFixed(1)} <span style="color:var(--text-gray);font-weight:500">(${s.count})</span></div>`;
+}
+
+// ── Coupons ──
+function couponDiscountFor(c, subtotal) {
+  if (!c) return 0;
+  let d = c.discount_type === 'fixed' ? Number(c.discount_value || 0) : subtotal * Number(c.discount_value || 0) / 100;
+  d = Math.max(0, Math.min(subtotal, d));
+  return Number(d.toFixed(2));
+}
+function couponProblem(c, subtotal) {
+  if (!c || c.active === false) return t('couponInvalid');
+  if (c.expires_at) {
+    const raw = String(c.expires_at);
+    const exp = new Date(raw.length <= 10 ? raw + 'T23:59:59' : raw);
+    if (isNaN(exp) || exp < new Date()) return t('couponInvalid');
+  }
+  if (Number(c.usage_limit || 0) > 0 && Number(c.used_count || 0) >= Number(c.usage_limit)) return t('couponInvalid');
+  if (Number(subtotal || 0) < Number(c.min_spend || 0)) return t('couponMinSpend');
+  return '';
+}
+async function applyCouponFromInput() {
+  const input = document.getElementById('couponCodeInput');
+  const msg = document.getElementById('couponMsg');
+  const code = (input?.value || '').trim().toUpperCase();
+  if (!code) { if (msg) { msg.textContent = t('couponInvalid'); msg.className = 'reward-msg err'; } return; }
+  try {
+    const rows = await sbFetch(`coupons?code=eq.${encodeURIComponent(code)}&select=*&limit=1`);
+    const c = rows && rows[0];
+    const subtotal = cart.reduce((s, x) => s + x.price * x.qty, 0);
+    const prob = couponProblem(c, subtotal);
+    if (prob) {
+      appliedCoupon = null;
+      if (msg) { msg.textContent = prob; msg.className = 'reward-msg err'; }
+      renderCart(); return;
+    }
+    appliedCoupon = c; appliedLoyaltyPoints = 0;
+    if (msg) { msg.textContent = t('couponAppliedOk'); msg.className = 'reward-msg ok'; }
+    if (input) input.value = c.code;
+    renderCart();
+  } catch (e) {
+    appliedCoupon = null;
+    if (msg) { msg.textContent = t('couponInvalid'); msg.className = 'reward-msg err'; }
+    renderCart();
+  }
+}
+function removeCoupon() {
+  appliedCoupon = null; appliedLoyaltyPoints = 0;
+  const input = document.getElementById('couponCodeInput'); if (input) input.value = '';
+  const msg = document.getElementById('couponMsg'); if (msg) { msg.textContent = t('couponRemoved'); msg.className = 'reward-msg'; }
+  renderCart();
+}
+
+// ── Loyalty ──
+function onLoyaltyPhoneInput() {
+  clearTimeout(loyaltyLookupTimer);
+  loyaltyLookupTimer = setTimeout(lookupLoyaltyForPhone, 500);
+}
+async function lookupLoyaltyForPhone() {
+  if (!loyaltySettings.enabled) { loyaltyMember = null; appliedLoyaltyPoints = 0; renderLoyaltyBox(getCartFinalTotal()); return; }
+  const key = normalizePhoneKey(document.getElementById('cartCustomerPhone')?.value || '');
+  if (key.length < 8) { loyaltyMember = null; appliedLoyaltyPoints = 0; renderLoyaltyBox(getCartFinalTotal()); return; }
+  try {
+    const rows = await sbFetch(`loyalty_members?phone=eq.${encodeURIComponent(key)}&select=*&limit=1`);
+    loyaltyMember = (rows && rows[0]) || { phone: key, name: '', points: 0, total_spent: 0 };
+  } catch (e) { loyaltyMember = { phone: key, points: 0, total_spent: 0 }; }
+  appliedLoyaltyPoints = 0;
+  if (currentPage === 'cart') renderCart();
+}
+function renderLoyaltyBox(totals) {
+  const box = document.getElementById('loyaltyBox');
+  if (!box) return;
+  if (!loyaltySettings.enabled || !loyaltyMember) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const pts = Number(loyaltyMember.points || 0);
+  const label = document.getElementById('loyaltyPointsLabel');
+  if (label) label.textContent = t('loyaltyPointsBal').replace('{n}', pts);
+  const hint = document.getElementById('loyaltyHint');
+  const afterCoupon = totals ? totals.afterCoupon : cart.reduce((s, x) => s + x.price * x.qty, 0);
+  const pv = Number(loyaltySettings.point_value_rm) || 0.01;
+  const minPts = Number(loyaltySettings.min_redeem_points || 100);
+  const maxUsable = Math.min(pts, Math.floor(afterCoupon / pv));
+  const redeemRow = document.getElementById('loyaltyRedeemRow');
+  if (maxUsable >= minPts && maxUsable > 0) {
+    redeemRow.style.display = 'flex';
+    document.getElementById('loyaltyRedeemLabel').textContent = t('loyaltyRedeemTpl').replace('{n}', maxUsable).replace('{amt}', (maxUsable * pv).toFixed(2));
+    document.getElementById('loyaltyRedeemToggle').checked = appliedLoyaltyPoints > 0;
+    if (hint) hint.textContent = '';
+  } else {
+    redeemRow.style.display = 'none';
+    appliedLoyaltyPoints = 0;
+    if (hint) hint.textContent = pts < minPts ? t('loyaltyNotEnough').replace('{n}', minPts) : '';
+  }
+  if (hint && pts === 0 && totals) {
+    const earn = calcPointsEarned(totals.finalTotal);
+    if (earn > 0) hint.textContent = t('loyaltyEarnNote').replace('{n}', earn);
+  }
+}
+async function processRewardsOnOrderPlaced(order) {
+  try {
+    if (order.couponCode) {
+      const rows = await sbFetch(`coupons?code=eq.${encodeURIComponent(order.couponCode)}&select=*&limit=1`);
+      const c = rows && rows[0];
+      if (c) {
+        await sbFetch(`coupons?id=eq.${encodeURIComponent(c.id)}`, {
+          method: 'PATCH', headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ used_count: Number(c.used_count || 0) + 1 })
+        });
+      }
+    }
+    if (Number(order.pointsUsed || 0) > 0) {
+      const key = normalizePhoneKey(order.customerInfo && order.customerInfo.phone || '');
+      if (key) {
+        const rows = await sbFetch(`loyalty_members?phone=eq.${encodeURIComponent(key)}&select=*&limit=1`);
+        const m = rows && rows[0];
+        if (m) {
+          await sbFetch(`loyalty_members?phone=eq.${encodeURIComponent(key)}`, {
+            method: 'PATCH', headers: { 'Prefer': 'return=minimal' },
+            body: JSON.stringify({ points: Math.max(0, Number(m.points || 0) - Number(order.pointsUsed || 0)), updated_at: new Date().toISOString() })
+          });
+        }
+      }
+    }
+  } catch (e) { console.warn('processRewardsOnOrderPlaced', e); }
+}
+async function creditLoyaltyPointsForOrder(orderId) {
+  try {
+    const rows = await sbFetch(`store_orders?id=eq.${encodeURIComponent(orderId)}&select=*&limit=1`);
+    const r = rows && rows[0];
+    if (!r || r.points_awarded || r.payment_status !== 'paid') return;
+    const earned = Number(r.points_earned || 0);
+    if (earned <= 0) {
+      await sbFetch(`store_orders?id=eq.${encodeURIComponent(orderId)}`, { method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ points_awarded: true }) });
+      return;
+    }
+    const info = r.customer_info || {};
+    const key = normalizePhoneKey(info.phone || '');
+    if (!key) return;
+    const mrows = await sbFetch(`loyalty_members?phone=eq.${encodeURIComponent(key)}&select=*&limit=1`);
+    const m = mrows && mrows[0];
+    if (m) {
+      await sbFetch(`loyalty_members?phone=eq.${encodeURIComponent(key)}`, {
+        method: 'PATCH', headers: { 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ points: Number(m.points || 0) + earned, total_spent: Number(m.total_spent || 0) + Number(r.total || 0), name: info.name || m.name || '', updated_at: new Date().toISOString() })
+      });
+    } else {
+      await sbFetch('loyalty_members', {
+        method: 'POST', headers: { 'Prefer': 'return=minimal' },
+        body: JSON.stringify({ phone: key, name: info.name || '', points: earned, total_spent: Number(r.total || 0), updated_at: new Date().toISOString() })
+      });
+    }
+    await sbFetch(`store_orders?id=eq.${encodeURIComponent(orderId)}`, { method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ points_awarded: true }) });
+  } catch (e) { console.warn('creditLoyaltyPointsForOrder', e); }
+}
+
+// ── Admin rewards tab ──
+async function loadAdminRewards() {
+  await loadRewardsData();
+  const en = document.getElementById('loyaltyEnabled');
+  if (en) {
+    en.checked = !!loyaltySettings.enabled;
+    document.getElementById('loyaltyPointsPerRm').value = loyaltySettings.points_per_rm;
+    document.getElementById('loyaltyPointValue').value = loyaltySettings.point_value_rm;
+    document.getElementById('loyaltyMinRedeem').value = loyaltySettings.min_redeem_points;
+  }
+  await loadAdminCoupons();
+}
+async function loadAdminCoupons() {
+  const box = document.getElementById('adminCouponsList');
+  if (!box) return;
+  try {
+    const rows = await sbFetch('coupons?order=created_at.desc&select=*');
+    if (!rows || !rows.length) { box.innerHTML = `<div class="field-note">${t('noCouponsYet')}</div>`; return; }
+    box.innerHTML = rows.map(c => {
+      const limit = Number(c.usage_limit || 0), used = Number(c.used_count || 0);
+      const usage = limit > 0 ? t('couponUsedTpl').replace('{u}', used).replace('{l}', limit) : `${used}`;
+      const val = c.discount_type === 'fixed' ? `RM ${Number(c.discount_value).toFixed(2)}` : `${Number(c.discount_value)}%`;
+      const exp = c.expires_at ? String(c.expires_at).slice(0, 10) : '—';
+      return `<div class="sub-card"><div class="sub-card-header"><div><div class="sub-num" style="text-transform:uppercase">${escapeHtml(c.code)}</div><div class="sub-date">${val} · Min RM ${Number(c.min_spend || 0).toFixed(2)} · Exp ${exp} · ${usage}</div></div><button class="cart-remove-btn" onclick="deleteCoupon('${escapeHtml(c.id)}','${escapeHtml(c.code)}')">${t('deleteBtn')}</button></div></div>`;
+    }).join('');
+  } catch (e) { box.innerHTML = `<div class="field-note">${t('toastSaveError')}</div>`; }
+}
+async function createCoupon() {
+  const code = (document.getElementById('newCouponCode').value || '').trim().toUpperCase();
+  const type = document.getElementById('newCouponType').value;
+  const value = Number(document.getElementById('newCouponValue').value || 0);
+  const minSpend = Number(document.getElementById('newCouponMinSpend').value || 0);
+  const limit = Number(document.getElementById('newCouponLimit').value || 0);
+  const expiry = document.getElementById('newCouponExpiry').value || null;
+  if (!code || !(value > 0)) { showToast(t('couponInvalid'), true); return; }
+  try {
+    await sbFetch('coupons', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ id: 'CPN-' + Date.now(), code, discount_type: type, discount_value: value, min_spend: minSpend, expires_at: expiry, usage_limit: limit, used_count: 0, active: true }) });
+    ['newCouponCode', 'newCouponValue', 'newCouponMinSpend', 'newCouponLimit', 'newCouponExpiry'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    showToast(t('couponCreated'));
+    await loadAdminCoupons();
+  } catch (e) { showToast(t('toastSaveError'), true); }
+}
+async function deleteCoupon(id, code) {
+  if (!confirm(t('confirmDeleteCoupon'))) return;
+  try {
+    await sbFetch(`coupons?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+    if (appliedCoupon && appliedCoupon.id === id) appliedCoupon = null;
+    showToast(t('couponDeleted'));
+    await loadAdminCoupons();
+  } catch (e) { showToast(t('toastSaveError'), true); }
+}
+async function saveLoyaltySettings() {
+  try {
+    const payload = {
+      enabled: document.getElementById('loyaltyEnabled').checked,
+      points_per_rm: Number(document.getElementById('loyaltyPointsPerRm').value || 0),
+      point_value_rm: Number(document.getElementById('loyaltyPointValue').value || 0),
+      min_redeem_points: Math.max(1, Math.floor(Number(document.getElementById('loyaltyMinRedeem').value || 1)))
+    };
+    await sbFetch('loyalty_settings?id=eq.1', { method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify(payload) });
+    loyaltySettings = Object.assign({}, loyaltySettings, payload);
+    const ok = document.getElementById('saveOkLoyalty');
+    if (ok) { ok.classList.add('show'); setTimeout(() => ok.classList.remove('show'), 1500); }
+    showToast(t('loyaltySaved'));
+  } catch (e) { showToast(t('toastSaveError'), true); }
+}
+
+// ── Checkout helpers: copy bank account, remove receipt ──
+async function copyBankAccount() {
+  const num = paymentSettings.bank_account_number || '';
+  if (!num) return;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(num);
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = num; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    showToast(t('accountCopied'));
+  } catch (e) { showToast(String(num)); }
+}
+function removeQrReceipt() {
+  qrReceiptImage = null;
+  const grid = document.getElementById('qrReceiptPreviewGrid'); if (grid) grid.innerHTML = '';
+  const input = document.getElementById('qrReceiptInput'); if (input) input.value = '';
+}
+
+// ── Order timeline + Buy again ──
+function orderTimelineHtml(status, hasStock) {
+  const paid = status === 'paid';
+  const review = status === 'pending_review' || status === 'pending';
+  const done = paid && !!hasStock;
+  return `<div class="order-timeline">
+    <div class="order-step done"><span class="dot"></span>${t('timelineReceived')}</div>
+    <div class="order-step ${paid ? 'done' : (review ? 'now' : '')}"><span class="dot"></span>${t('timelinePaid')}</div>
+    <div class="order-step ${done ? 'done' : (paid ? 'now' : '')}"><span class="dot"></span>${t('timelineDone')}</div>
+  </div>`;
+}
+function buyAgainFromHistory(orderId) {
+  const found = getOrderHistory().find(o => o.id === orderId);
+  if (!found || !found.items || !found.items.length) return;
+  let added = 0;
+  found.items.forEach(it => {
+    const p = storeProducts.find(sp => sp.name === it.productName && sp.variants && sp.variants.some(v => v.name === it.variantName));
+    if (!p) return;
+    const v = p.variants.find(v => v.name === it.variantName);
+    if (!v) return;
+    if (v.stock !== undefined && v.stock !== null && Number(v.stock) <= 0) return;
+    const existing = cart.find(c => c.productId === p.id && c.variantName === v.name && !c.bundleId);
+    if (existing) { existing.qty += Number(it.qty || 1); }
+    else {
+      cart.push({ productId: p.id, productName: p.name, imageUrl: (p.imageUrl && !String(p.imageUrl).startsWith('data:')) ? p.imageUrl : null, variantName: v.name, price: Number(v.price), qty: Number(it.qty || 1) });
+    }
+    added++;
+  });
+  if (!added) { showToast(t('outOfStockWarning'), true); return; }
+  saveCart(); updateCartBadge(); showToast(t('buyAgainAdded')); goToPage('cart');
+}
+async function syncOrderHistoryFromServer() {
+  const history = getOrderHistory();
+  if (!history.length) return;
+  try {
+    const ids = history.map(o => o.id).filter(Boolean).slice(0, 20);
+    if (!ids.length) return;
+    const rows = await sbFetch(`store_orders?id=in.(${ids.map(encodeURIComponent).join(',')})&select=id,payment_status,delivered_stock,total`);
+    if (!rows || !rows.length) return;
+    let changed = false;
+    rows.forEach(r => {
+      const h = history.find(o => o.id === r.id);
+      if (h && (h.paymentStatus !== r.payment_status || JSON.stringify(h.deliveredStock || []) !== JSON.stringify(r.delivered_stock || []))) {
+        h.paymentStatus = r.payment_status;
+        h.deliveredStock = r.delivered_stock || [];
+        changed = true;
+      }
+    });
+    if (changed) {
+      localStorage.setItem(ORDER_HISTORY_KEY, JSON.stringify(history));
+      if (currentPage === 'status') renderMyOrdersHistory();
+    }
+  } catch (e) { console.warn('syncOrderHistoryFromServer', e); }
+}
+
 
 function isWishlisted(id) { return wishlistIds.includes(id); }
 function saveWishlist() {
@@ -6351,6 +6970,7 @@ function renderStoreGrid() {
         <div class="store-card-img">${p.imageUrl ? `<img src="${p.imageUrl}" alt="${escapeHtml(p.name)}"/>` : '🛍️'}</div>
         <div class="store-card-body">
           <div class="store-card-name">${p.name}</div>
+          ${ratingHtmlFor(p.id)}
           ${p.variants.length > 1 ? `<div class="store-card-variants">${t('variantsCountTpl').replace('{n}', p.variants.length)}</div>` : ''}
           <div class="store-card-bottom-row">
             <div class="store-card-price">${p.variants.length > 1 ? t('fromPricePrefix') + ' ' : ''}RM ${Number(cheapest.price).toFixed(2)}</div>
@@ -6735,7 +7355,7 @@ function addToCart(productId) {
     cart.push({
       productId: p.id,
       productName: p.name,
-      imageUrl: p.imageUrl,
+      imageUrl: (p.imageUrl && !String(p.imageUrl).startsWith('data:')) ? p.imageUrl : null,
       variantName: variant.name,
       price: Number(variant.price),
       qty: sel.qty
@@ -6776,17 +7396,38 @@ let appliedReferrerCredit = 0;
 
 function getCartFinalTotal() {
   const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+  // 1) Coupon discount (on subtotal)
+  const couponDiscount = (appliedCoupon && typeof couponDiscountFor === 'function') ? couponDiscountFor(appliedCoupon, subtotal) : 0;
+  const afterCoupon = Math.max(0, Number((subtotal - couponDiscount).toFixed(2)));
+  // 2) Loyalty points redemption
+  const pv = Number(loyaltySettings.point_value_rm) || 0.01;
+  const memberPts = (loyaltySettings.enabled && loyaltyMember) ? Number(loyaltyMember.points || 0) : 0;
+  let pointsUsed = Math.min(Number(appliedLoyaltyPoints || 0), memberPts, Math.floor(afterCoupon / pv));
+  if (!(pointsUsed > 0)) pointsUsed = 0;
+  const loyaltyDiscount = Number(Math.min(afterCoupon, pointsUsed * pv).toFixed(2));
+  const afterLoyalty = Math.max(0, Number((afterCoupon - loyaltyDiscount).toFixed(2)));
+  // 3) Store credit (referrer balance)
   const maxCredit = currentReferrer ? Number(currentReferrer.credit_balance || 0) : 0;
-  const applied = Math.min(appliedReferrerCredit, maxCredit, subtotal);
-  const finalTotal = Number((subtotal - applied).toFixed(2));
-  return { subtotal, applied, finalTotal };
+  const applied = Math.min(appliedReferrerCredit, maxCredit, afterLoyalty);
+  const finalTotal = Number(Math.max(0, afterLoyalty - applied).toFixed(2));
+  return { subtotal, couponDiscount, loyaltyDiscount, pointsUsed, afterCoupon, afterLoyalty, applied, finalTotal };
 }
 
 function onReferrerCreditToggle() {
   const checked = document.getElementById('referrerCreditToggle').checked;
-  const { subtotal } = getCartFinalTotal();
+  const totals = getCartFinalTotal();
   const maxCredit = currentReferrer ? Number(currentReferrer.credit_balance || 0) : 0;
-  appliedReferrerCredit = checked ? Math.min(maxCredit, subtotal) : 0;
+  appliedReferrerCredit = checked ? Math.min(maxCredit, totals.afterLoyalty) : 0;
+  renderCart();
+}
+
+function onLoyaltyRedeemToggle() {
+  const checked = document.getElementById('loyaltyRedeemToggle').checked;
+  if (!checked) { appliedLoyaltyPoints = 0; renderCart(); return; }
+  const totals = getCartFinalTotal();
+  const pv = Number(loyaltySettings.point_value_rm) || 0.01;
+  const maxUsable = Math.min(Number(loyaltyMember ? loyaltyMember.points : 0), Math.floor(totals.afterCoupon / pv));
+  appliedLoyaltyPoints = (maxUsable >= Number(loyaltySettings.min_redeem_points || 0)) ? maxUsable : 0;
   renderCart();
 }
 
@@ -6797,6 +7438,7 @@ function restoreCheckoutForm() {
   if (nameEl && !nameEl.value) nameEl.value = ctGetLocal('ct_checkout_name') || '';
   if (phoneEl && !phoneEl.value) phoneEl.value = ctGetLocal('ct_checkout_phone') || '';
   if (emailEl && !emailEl.value) emailEl.value = ctGetLocal('ct_checkout_email') || '';
+  if (phoneEl && phoneEl.value) lookupLoyaltyForPhone();
 }
 
 function renderCart() {
@@ -6816,7 +7458,7 @@ function renderCart() {
 
   list.innerHTML = cart.map((item, idx) => `
     <div class="cart-item">
-      <div class="cart-item-img">${item.imageUrl ? `<img src="${item.imageUrl}" alt="${item.productName}"/>` : '🛍️'}</div>
+      <div class="cart-item-img">${cartItemImage(item) ? `<img src="${cartItemImage(item)}" alt="${item.productName}"/>` : '🛍️'}</div>
       <div class="cart-item-info">
         <div class="cart-item-name">${item.productName}</div>
         <div class="cart-item-variant">${item.variantName}</div>
@@ -6833,9 +7475,27 @@ function renderCart() {
   `).join('');
 
   const totalQty = cart.reduce((sum, c) => sum + c.qty, 0);
-  const { subtotal, applied, finalTotal } = getCartFinalTotal();
+  const totals = getCartFinalTotal();
+  const { subtotal, applied, finalTotal, couponDiscount, loyaltyDiscount, pointsUsed } = totals;
   document.getElementById('cartItemCount').textContent = totalQty;
   document.getElementById('cartTotalAmount').textContent = `RM ${finalTotal.toFixed(2)}`;
+
+  const couponRow = document.getElementById('couponAppliedRow');
+  if (couponRow) {
+    if (appliedCoupon && couponDiscount > 0) {
+      couponRow.style.display = 'flex';
+      document.getElementById('couponAppliedCode').textContent = '(' + appliedCoupon.code + ')';
+      document.getElementById('couponAppliedAmount').textContent = `-RM ${couponDiscount.toFixed(2)}`;
+    } else { couponRow.style.display = 'none'; }
+  }
+  const loyRow = document.getElementById('loyaltyAppliedRow');
+  if (loyRow) {
+    if (pointsUsed > 0) {
+      loyRow.style.display = 'flex';
+      document.getElementById('loyaltyAppliedAmount').textContent = `-RM ${loyaltyDiscount.toFixed(2)}`;
+    } else { loyRow.style.display = 'none'; }
+  }
+  renderLoyaltyBox(totals);
 
   const creditRow = document.getElementById('referrerCreditRow');
   const maxCredit = currentReferrer ? Number(currentReferrer.credit_balance || 0) : 0;
@@ -6894,7 +7554,8 @@ async function checkoutWithCreditOnly() {
     return;
   }
 
-  const { finalTotal, applied } = getCartFinalTotal();
+  const totals = getCartFinalTotal();
+  const { finalTotal, applied } = totals;
   if (finalTotal > 0 || applied <= 0) {
     // Balance must have changed since the button was shown (e.g. credit spent
     // elsewhere) — re-render so the correct payment button shows instead.
@@ -6913,7 +7574,11 @@ async function checkoutWithCreditOnly() {
     customerInfo: { name, phone, email },
     paymentMethod: 'credit',
     paymentStatus: 'paid',
-    redeemedCredit: applied
+    redeemedCredit: applied,
+    couponCode: appliedCoupon ? appliedCoupon.code : null,
+    couponDiscount: totals.couponDiscount,
+    pointsUsed: totals.pointsUsed,
+    pointsEarned: 0
   };
 
   const btn = document.getElementById('checkoutBtnCreditOnly');
@@ -6938,6 +7603,7 @@ async function checkoutWithCreditOnly() {
     cart = [];
     saveCart();
     updateCartBadge();
+    appliedCoupon = null; appliedLoyaltyPoints = 0; appliedReferrerCredit = 0;
     goToThankYouPage();
     showToast(t('creditCheckoutSuccess'));
   } catch (err) {
@@ -6964,12 +7630,17 @@ async function checkout() {
   const { finalTotal: totalAmount } = getCartFinalTotal();
   const orderId = 'ORD-' + Date.now();
 
+  const totals = getCartFinalTotal();
   const order = {
     id: orderId,
     items: cart.map(c => ({ productName: c.productName, variantName: c.variantName, price: c.price, qty: c.qty })),
     total: totalAmount,
     customerInfo: { name, phone, email },
-    redeemedCredit: appliedReferrerCredit > 0 ? appliedReferrerCredit : 0
+    redeemedCredit: appliedReferrerCredit > 0 ? appliedReferrerCredit : 0,
+    couponCode: appliedCoupon ? appliedCoupon.code : null,
+    couponDiscount: totals.couponDiscount,
+    pointsUsed: totals.pointsUsed,
+    pointsEarned: calcPointsEarned(totalAmount)
   };
 
   const btn = document.getElementById('checkoutBtnOnline');
@@ -7030,7 +7701,7 @@ function openQrPaymentPanel() {
   const bankBits = [];
   if (paymentSettings.bank_name) bankBits.push(`<div><strong>${t('bankNameLabel')}:</strong> ${paymentSettings.bank_name}</div>`);
   if (paymentSettings.bank_account_name) bankBits.push(`<div><strong>${t('bankAccountNameLabel')}:</strong> ${paymentSettings.bank_account_name}</div>`);
-  if (paymentSettings.bank_account_number) bankBits.push(`<div><strong>${t('bankAccountNumberLabel')}:</strong> ${paymentSettings.bank_account_number}</div>`);
+  if (paymentSettings.bank_account_number) bankBits.push(`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><strong>${t('bankAccountNumberLabel')}:</strong> ${escapeHtml(paymentSettings.bank_account_number)}</span><button class="reward-btn" style="padding:7px 12px;font-size:11px" onclick="copyBankAccount()">📋 ${t('copyAccountBtn')}</button></div>`);
   document.getElementById('qrBankDetails').innerHTML = bankBits.join('');
 
   // Show admin notes if set
@@ -7070,7 +7741,7 @@ function handleQrReceiptUpload(e) {
   reader.onload = ev => {
     qrReceiptImage = ev.target.result;
     const grid = document.getElementById('qrReceiptPreviewGrid');
-    grid.innerHTML = `<img src="${ev.target.result}" class="preview-thumb"/>`;
+    grid.innerHTML = `<img src="${ev.target.result}" class="preview-thumb"/><br/><button class="qr-receipt-remove" onclick="removeQrReceipt()">✕ ${t('deleteBtn')}</button>`;
   };
   reader.readAsDataURL(file);
 }
@@ -7087,6 +7758,7 @@ async function submitQrPayment() {
   const { finalTotal: totalAmount } = getCartFinalTotal();
   const orderId = 'ORD-' + Date.now();
 
+  const totals = getCartFinalTotal();
   const order = {
     id: orderId,
     items: cart.map(c => ({ productName: c.productName, variantName: c.variantName, price: c.price, qty: c.qty })),
@@ -7095,7 +7767,11 @@ async function submitQrPayment() {
     paymentMethod: 'qr',
     paymentStatus: 'pending_review',
     receiptImage: qrReceiptImage,
-    redeemedCredit: appliedReferrerCredit > 0 ? appliedReferrerCredit : 0
+    redeemedCredit: appliedReferrerCredit > 0 ? appliedReferrerCredit : 0,
+    couponCode: appliedCoupon ? appliedCoupon.code : null,
+    couponDiscount: totals.couponDiscount,
+    pointsUsed: totals.pointsUsed,
+    pointsEarned: calcPointsEarned(totalAmount)
   };
 
   const btn = document.getElementById('qrSubmitBtn');
@@ -7125,6 +7801,7 @@ async function submitQrPayment() {
             method: 'PATCH', headers: { 'Prefer': 'return=minimal' },
             body: JSON.stringify({ payment_status: 'paid' })
           });
+          await creditLoyaltyPointsForOrder(orderId);
         } catch (err) { console.warn('auto-approve payment_status update failed', err); }
       }
     }
@@ -7142,6 +7819,7 @@ async function submitQrPayment() {
     cart = [];
     saveCart();
     updateCartBadge();
+    appliedCoupon = null; appliedLoyaltyPoints = 0; appliedReferrerCredit = 0;
     goToThankYouPage();
   } catch (err) {
     console.error('submitQrPayment error', err);
@@ -7245,7 +7923,7 @@ function logout() {
 
 function switchAdminTab(tabName) {
   currentAdminTab = tabName;
-  const tabs = ['hero', 'products', 'subs', 'store', 'bundles', 'orders', 'reviews', 'marketing', 'stock', 'agents', 'payment'];
+  const tabs = ['hero', 'products', 'subs', 'store', 'bundles', 'orders', 'reviews', 'marketing', 'stock', 'agents', 'payment', 'rewards'];
   tabs.forEach(name => {
     const btnId = 'tabBtn' + name.charAt(0).toUpperCase() + name.slice(1);
     const panelId = 'tabPanel' + name.charAt(0).toUpperCase() + name.slice(1);
@@ -7258,6 +7936,7 @@ function switchAdminTab(tabName) {
   if (tabName === 'agents') initAgentsTab();
   if (tabName === 'bundles') loadAdminBundles();
   if (tabName === 'marketing') loadAdminAbandonedCarts();
+  if (tabName === 'rewards') loadAdminRewards();
 }
 
 // ── Generic sub-tab switcher, reused inside Marketing / Agents / Payment tabs ──
@@ -8328,6 +9007,7 @@ async function adminApproveReview(id) {
   renderAdminReviews();
   try {
     await updateReviewStatus(id, 'approved');
+    loadReviewsSummary();
     showToast(t('toastSaved'));
   } catch (err) {
     if (r) r.status = 'pending';
@@ -8342,6 +9022,7 @@ async function adminRejectReview(id) {
   renderAdminReviews();
   try {
     await updateReviewStatus(id, 'rejected');
+    loadReviewsSummary();
     showToast(t('toastSaved'));
   } catch (err) {
     if (r) r.status = 'pending';
@@ -8356,6 +9037,7 @@ async function adminDeleteReview(id) {
   renderAdminReviews();
   try {
     await deleteReview(id);
+    loadReviewsSummary();
     showToast(t('toastDeleted'));
   } catch (err) {
     showToast(t('toastSaveError'), true);
@@ -9803,6 +10485,7 @@ async function markStockSent(orderId) {
     });
     const order = orders.find(o => o.id === orderId);
     if (order) order.paymentStatus = 'paid';
+    await creditLoyaltyPointsForOrder(orderId);
     renderOrders();
   } catch (err) {
     console.error('markStockSent error', err);
@@ -10533,7 +11216,7 @@ async function init() {
   const loaderSafety = setTimeout(hideLoader, 10000);
   const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
   try {
-    await withTimeout(Promise.all([loadProducts(), loadStoreProducts(), loadHeroConfig(), loadPaymentSettings(), loadBundles(), restoreReferrerSession()]), 10000);
+    await withTimeout(Promise.all([loadProducts(), loadStoreProducts(), loadHeroConfig(), loadPaymentSettings(), loadBundles(), restoreReferrerSession(), loadRewardsData().catch(() => null), loadReviewsSummary().catch(() => null)]), 10000);
   } catch (err) {
     showToast(t('toastSaveError'), true);
   } finally {
@@ -10663,6 +11346,8 @@ function renderThankYouPageContent(order) {
 
   document.getElementById('thankYouOrderId').textContent = order.id;
   document.getElementById('thankYouTotal').textContent = `RM ${Number(order.total).toFixed(2)}`;
+  const tyTl = document.getElementById('thankYouTimeline');
+  if (tyTl) tyTl.innerHTML = orderTimelineHtml(order.paymentStatus || 'pending', !!(order.deliveredStock && order.deliveredStock.length));
 
   const itemsList = document.getElementById('thankYouItemsList');
   itemsList.innerHTML = (order.items || []).map(it =>
@@ -11242,7 +11927,7 @@ function renderAgentTopupQrDisplay() {
   const bankBits = [];
   if (paymentSettings.bank_name) bankBits.push(`<div><strong>${t('bankNameLabel')}:</strong> ${paymentSettings.bank_name}</div>`);
   if (paymentSettings.bank_account_name) bankBits.push(`<div><strong>${t('bankAccountNameLabel')}:</strong> ${paymentSettings.bank_account_name}</div>`);
-  if (paymentSettings.bank_account_number) bankBits.push(`<div><strong>${t('bankAccountNumberLabel')}:</strong> ${paymentSettings.bank_account_number}</div>`);
+  if (paymentSettings.bank_account_number) bankBits.push(`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><strong>${t('bankAccountNumberLabel')}:</strong> ${escapeHtml(paymentSettings.bank_account_number)}</span><button class="reward-btn" style="padding:7px 12px;font-size:11px" onclick="copyBankAccount()">📋 ${t('copyAccountBtn')}</button></div>`);
   const bankEl = document.getElementById('agentQrBankDetails');
   if (bankEl) bankEl.innerHTML = bankBits.join('');
 
